@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College of Engineering — School Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f1923;--ink2:#334155;--ink3:#64748b;--ink4:#94a3b8;
+  --bg:#f8f7f4;--bg2:#ffffff;--bg3:#f1efe9;--bg4:#e8e5dd;
+  --gold:#c9952a;--gold-l:#fdf3e3;--gold-m:#f5d9a0;
+  --blue:#1d4ed8;--blue-l:#eff6ff;--blue-m:#bfdbfe;
+  --green:#15803d;--green-l:#f0fdf4;--green-m:#bbf7d0;
+  --red:#b91c1c;--red-l:#fef2f2;--red-m:#fecaca;
+  --amber:#92400e;--amber-l:#fffbeb;--amber-m:#fde68a;
+  --purple:#6d28d9;--purple-l:#f5f3ff;--purple-m:#ddd6fe;
+  --border:#ddd9cf;--radius:10px;
+  --shadow:0 1px 8px rgba(0,0,0,.08);--shadow-lg:0 8px 32px rgba(0,0,0,.13);
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#e85d04 0%,#dc4c00 60%,#1a1a1a 100%);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:62px;position:sticky;top:0;z-index:200;
+}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-mark{
+  width:36px;height:36px;background:var(--gold);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:18px
+}
+.logo-text h1{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;letter-spacing:.03em}
+.logo-text p{font-size:10px;opacity:.5;text-transform:uppercase;letter-spacing:.1em}
+.header-right{display:flex;align-items:center;gap:10px}
+.view-tabs{display:flex;gap:4px}
+.view-tab{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  color:#fff;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:500;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s
+}
+.view-tab:hover{background:rgba(255,255,255,.15)}
+.view-tab.active{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.admin-btn{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:#fff;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:500;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s
+}
+.admin-btn:hover{background:rgba(255,255,255,.18)}
+.admin-btn.logged-in{background:#166534;border-color:#166534}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:1fr 330px;gap:1.25rem;max-width:1300px;margin:0 auto;padding:1.25rem}
+.panel{background:var(--bg2);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border)}
+
+/* ── CALENDAR ── */
+.cal-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1.25rem;border-bottom:1px solid var(--border)
+}
+.cal-month{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--ink)}
+.cal-nav{display:flex;gap:5px;align-items:center}
+.nav-btn{
+  width:30px;height:30px;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg3);cursor:pointer;font-size:15px;display:flex;
+  align-items:center;justify-content:center;transition:.15s
+}
+.nav-btn:hover{background:var(--bg4)}
+.today-btn{
+  padding:0 10px;font-size:11px;font-weight:600;border:1px solid var(--border);
+  border-radius:6px;height:30px;background:var(--bg3);cursor:pointer;
+  font-family:'Outfit',sans-serif;transition:.15s
+}
+.today-btn:hover{background:var(--bg4)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:8px 1.25rem;background:var(--bg3);border-bottom:1px solid var(--border)}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3)}
+.leg-dot{width:9px;height:9px;border-radius:3px}
+.cal-body{padding:.75rem 1rem 1rem}
+.day-names{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:3px}
+.day-name{text-align:center;font-size:10px;font-weight:600;color:var(--ink4);text-transform:uppercase;letter-spacing:.07em;padding:4px 0}
+.cal-grid-weeks{display:grid;gap:3px}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day{
+  min-height:78px;border-radius:7px;border:1.5px solid var(--border);
+  padding:5px;background:var(--bg2);cursor:pointer;transition:.15s;overflow:hidden;position:relative
+}
+.cal-day:hover{border-color:#a09888;background:#fdfcf9}
+.cal-day.other{opacity:.3;pointer-events:none}
+.cal-day.today{border-color:var(--gold);background:var(--gold-l)}
+.day-n{font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:2px}
+.cal-day.today .day-n{color:var(--gold);font-weight:700}
+.epill{
+  display:block;font-size:9px;border-radius:3px;padding:2px 4px;
+  margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500
+}
+.ep-holiday{background:var(--red-l);color:var(--red)}
+.ep-exam{background:var(--blue-l);color:var(--blue)}
+.ep-event{background:var(--green-l);color:var(--green)}
+.ep-break{background:var(--amber-l);color:var(--amber)}
+.ep-meeting{background:var(--purple-l);color:var(--purple)}
+.more-tag{font-size:8px;color:var(--ink4);padding:1px 3px}
+
+/* ── LIST VIEW ── */
+#list-view{display:none}
+.list-month-hdr{
+  padding:.5rem 1.25rem .3rem;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.09em;color:var(--ink4);
+  border-top:1px solid var(--border);background:var(--bg3)
+}
+.list-event{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:.65rem 1.25rem;border-bottom:1px solid var(--border);transition:.15s
+}
+.list-event:hover{background:var(--bg3)}
+.list-day-box{
+  min-width:38px;height:38px;border-radius:7px;background:var(--ink);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0
+}
+.list-day-box .ld{font-size:15px;font-weight:700;line-height:1}
+.list-day-box .lm{font-size:8px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.list-info h4{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.list-info p{font-size:11px;color:var(--ink3);line-height:1.4}
+.badge{
+  display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;
+  border-radius:4px;margin-top:3px;text-transform:capitalize
+}
+.b-holiday{background:var(--red-l);color:var(--red)}
+.b-exam{background:var(--blue-l);color:var(--blue)}
+.b-event{background:var(--green-l);color:var(--green)}
+.b-break{background:var(--amber-l);color:var(--amber)}
+.b-meeting{background:var(--purple-l);color:var(--purple)}
+.edit-del-btns{display:flex;gap:4px;margin-left:auto;align-self:center;flex-shrink:0}
+.icon-btn{
+  width:28px;height:28px;border-radius:5px;border:1px solid var(--border);
+  background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:13px;transition:.15s
+}
+.icon-btn:hover{background:var(--bg4)}
+.icon-btn.danger:hover{background:var(--red-l);border-color:var(--red-m)}
+
+/* ── SIDEBAR ── */
+.sidebar{display:flex;flex-direction:column;gap:1.25rem}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;
+  color:var(--ink);padding:.85rem 1.25rem .6rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between
+}
+.sec-title span{font-family:'Outfit',sans-serif;font-size:11px;font-weight:500;color:var(--ink4)}
+.add-btn{
+  display:flex;align-items:center;gap:4px;background:var(--ink);color:#fff;
+  border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:.15s
+}
+.add-btn:hover{background:#1e293b}
+.add-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ANNOUNCEMENT CARD */
+.ann-card{padding:.85rem 1.25rem;border-bottom:1px solid var(--border);transition:.15s}
+.ann-card:hover{background:var(--bg3)}
+.ann-card:last-child{border-bottom:none}
+.ann-header{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+.ann-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ann-header-text h4{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+.ann-header-text .ann-meta{font-size:10px;color:var(--ink4);margin-top:1px}
+.ann-body-text{font-size:12px;color:var(--ink3);line-height:1.5;margin-left:40px}
+.ann-actions{display:flex;gap:4px;margin-left:auto;flex-shrink:0}
+.new-tag{
+  display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;background:var(--gold);color:var(--ink);border-radius:3px;
+  padding:1px 5px;margin-left:5px;vertical-align:middle
+}
+.admin-tag{
+  display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:#fff;
+  border-radius:3px;padding:1px 6px;margin-right:4px
+}
+
+/* UPCOMING */
+.up-item{display:flex;align-items:flex-start;gap:10px;padding:.75rem 1.25rem;border-bottom:1px solid var(--border)}
+.up-item:last-child{border-bottom:none}
+.up-date{
+  min-width:38px;height:38px;border-radius:7px;background:var(--bg3);
+  border:1px solid var(--border);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;flex-shrink:0
+}
+.up-date .ud{font-size:15px;font-weight:700;color:var(--ink);line-height:1}
+.up-date .um{font-size:8px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink4)}
+.up-info h4{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.up-info p{font-size:11px;color:var(--ink3)}
+
+/* ── MODAL ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s
+}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:#fff;border-radius:14px;width:480px;max-width:95vw;
+  max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  transform:translateY(14px);transition:transform .2s
+}
+.overlay.open .modal{transform:translateY(0)}
+.modal-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 1.25rem .8rem;border-bottom:1px solid var(--border)
+}
+.modal-hdr h3{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--ink)}
+.close-x{
+  width:28px;height:28px;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg3);cursor:pointer;font-size:14px;display:flex;
+  align-items:center;justify-content:center;color:var(--ink3);transition:.15s
+}
+.close-x:hover{background:var(--bg4)}
+.modal-body{padding:1rem 1.25rem}
+.det-event{display:flex;gap:10px;padding:.6rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.det-event:last-child{border-bottom:none}
+.det-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;margin-top:5px}
+.det-event h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.det-event p{font-size:12px;color:var(--ink3)}
+.no-ev{text-align:center;padding:2rem 1rem;color:var(--ink4);font-size:13px}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;border:1.5px solid var(--border);border-radius:7px;
+  padding:8px 10px;font-size:13px;font-family:'Outfit',sans-serif;color:var(--ink);
+  background:#fff;outline:none;transition:.15s
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold)}
+.form-group textarea{min-height:80px;resize:vertical;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem}
+.btn{
+  padding:8px 20px;border-radius:7px;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Outfit',sans-serif;border:none;transition:.15s
+}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#1e293b}
+.btn-ghost{background:var(--bg3);color:var(--ink2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg4)}
+.btn-danger{background:var(--red-l);color:var(--red);border:1px solid var(--red-m)}
+.btn-danger:hover{background:var(--red-m)}
+
+/* LOGIN */
+.login-modal{max-width:360px}
+.login-logo{text-align:center;margin-bottom:1.5rem}
+.login-logo .lm-icon{font-size:36px;margin-bottom:6px}
+.login-logo h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--ink)}
+.login-logo p{font-size:12px;color:var(--ink4)}
+.login-err{
+  background:var(--red-l);border:1px solid var(--red-m);color:var(--red);
+  border-radius:6px;padding:8px 12px;font-size:12px;margin-bottom:1rem;display:none
+}
+/* ADMIN PANEL */
+.admin-panel-note{
+  background:var(--gold-l);border:1px solid var(--gold-m);
+  border-radius:7px;padding:10px 14px;font-size:12px;color:var(--amber);
+  display:flex;gap:8px;align-items:flex-start;margin-bottom:1rem
+}
+
+/* DELETE CONFIRM */
+.del-confirm{text-align:center;padding:.5rem 0}
+.del-confirm p{font-size:14px;color:var(--ink2);margin-bottom:1.25rem;line-height:1.6}
+
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{order:-1}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <img src="data:image/jpeg;base64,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" style="width:42px;height:42px;border-radius:7px;object-fit:contain;background:#fff;padding:2px" alt="College of Engineering Logo">
+    <div class="logo-text">
+      <h1>College of Engineering</h1>
+      <p>School Year 2026 – 2027</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="setView('calendar')">Calendar</button>
+      <button class="view-tab" onclick="setView('list')">Event List</button>
+    </div>
+    <button class="admin-btn" id="admin-btn" onclick="handleAdminBtn()">
+      <span id="admin-btn-icon">🔐</span>
+      <span id="admin-btn-label">Admin Login</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- MAIN -->
+  <div>
+    <!-- CALENDAR VIEW -->
+    <div class="panel" id="calendar-view">
+      <div class="cal-topbar">
+        <div class="cal-month" id="cal-month-label">—</div>
+        <div class="cal-nav">
+          <button class="nav-btn" onclick="prevMonth()">&#8249;</button>
+          <button class="nav-btn" onclick="nextMonth()">&#8250;</button>
+          <button class="today-btn" onclick="goToday()">Today</button>
+          <button class="add-btn" id="add-event-btn" onclick="openAddEvent()" disabled title="Login as admin to add events">+ Add Event</button>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--red-l);border:1px solid var(--red-m)"></div>Holiday</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--blue-l);border:1px solid var(--blue-m)"></div>Exams</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--green-l);border:1px solid var(--green-m)"></div>Activities</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--amber-l);border:1px solid var(--amber-m)"></div>Breaks</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--purple-l);border:1px solid var(--purple-m)"></div>Meetings</div>
+      </div>
+      <div class="cal-body">
+        <div class="day-names">
+          <div class="day-name">Sun</div><div class="day-name">Mon</div>
+          <div class="day-name">Tue</div><div class="day-name">Wed</div>
+          <div class="day-name">Thu</div><div class="day-name">Fri</div>
+          <div class="day-name">Sat</div>
+        </div>
+        <div class="cal-grid-weeks" id="cal-weeks"></div>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div class="panel" id="list-view"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="panel">
+      <div class="sec-title">
+        📢 Announcements
+        <button class="add-btn" id="add-ann-btn" onclick="openAddAnn()" disabled title="Login as admin">+ Post</button>
+      </div>
+      <div id="ann-list"></div>
+    </div>
+    <div class="panel">
+      <div class="sec-title">Upcoming Events <span id="upcoming-count"></span></div>
+      <div id="upcoming-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- Day Detail -->
+<div class="overlay" id="day-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="day-modal-title"></h3>
+      <button class="close-x" onclick="closeModal('day-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="day-modal-body"></div>
+  </div>
+</div>
+
+<!-- Admin Login -->
+<div class="overlay" id="login-modal">
+  <div class="modal login-modal">
+    <div class="modal-hdr">
+      <h3>Admin Access</h3>
+      <button class="close-x" onclick="closeModal('login-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="login-logo">
+        <div class="lm-icon">🔐</div>
+        <h2>Admin Panel</h2>
+        <p>Enter your credentials to manage the school calendar</p>
+      </div>
+      <div class="login-err" id="login-err">Incorrect username or password.</div>
+      <div class="form-group"><label>Username</label><input type="text" id="login-user" placeholder="admin" onkeydown="if(e.key==='Enter')doLogin()" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+      <div style="font-size:11px;color:var(--ink4);margin-bottom:1rem">Default: username <b>admin</b> / password <b>admin123</b></div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="doLogin()">Sign In</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Event -->
+<div class="overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="event-modal-title">Add Event</h3>
+      <button class="close-x" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ev-edit-id">
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" id="ev-date"></div>
+        <div class="form-group"><label>Type</label>
+          <select id="ev-type">
+            <option value="event">Activity / Event</option>
+            <option value="holiday">Holiday</option>
+            <option value="exam">Examination</option>
+            <option value="break">Break / Vacation</option>
+            <option value="meeting">Meeting / Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Event Title</label><input type="text" id="ev-title" placeholder="e.g. Foundation Day"></div>
+      <div class="form-group"><label>Description</label><textarea id="ev-desc" placeholder="Brief description of the event..."></textarea></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('event-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEvent()">Save Event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Announcement -->
+<div class="overlay" id="ann-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="ann-modal-title">Post Announcement</h3>
+      <button class="close-x" onclick="closeModal('ann-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ann-edit-id">
+      <div class="form-row">
+        <div class="form-group"><label>Icon (emoji)</label><input type="text" id="ann-icon" placeholder="📣" maxlength="4" style="font-size:20px;text-align:center"></div>
+        <div class="form-group"><label>Tag Color</label>
+          <select id="ann-color">
+            <option value="#fee2e2">Red</option>
+            <option value="#dbeafe">Blue</option>
+            <option value="#dcfce7">Green</option>
+            <option value="#fef3c7">Yellow</option>
+            <option value="#ede9fe">Purple</option>
+            <option value="#fdf3e3">Gold</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Title</label><input type="text" id="ann-title" placeholder="Announcement title..."></div>
+      <div class="form-group"><label>Body</label><textarea id="ann-body" placeholder="Full announcement text..."></textarea></div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="ann-new" style="width:auto">
+          Mark as <b>New</b>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('ann-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveAnn()">Post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="overlay" id="del-modal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-hdr">
+      <h3>Confirm Delete</h3>
+      <button class="close-x" onclick="closeModal('del-modal')">✕</button>
+    </div>
+    <div class="modal-body del-confirm">
+      <p id="del-msg">Are you sure you want to delete this item?<br>This action cannot be undone.</p>
+      <div class="form-actions" style="justify-content:center">
+        <button class="btn btn-ghost" onclick="closeModal('del-modal')">Cancel</button>
+        <button class="btn btn-danger" id="del-confirm-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DEFAULTS ───────────────────────────────────────────────────────────────
+const DEFAULT_EVENTS = [
+  {id:'e1',date:'2026-06-03',title:'First Day of Classes',type:'event',desc:'Welcome back! School Year 2026–2027 begins.'},
+  {id:'e2',date:'2026-06-05',title:'Orientation Day',type:'event',desc:'School orientation for all students and parents.'},
+  {id:'e3',date:'2026-06-12',title:'Independence Day',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e4',date:'2026-07-04',title:'Foundation Day',type:'event',desc:'School anniversary celebration and program.'},
+  {id:'e5',date:'2026-07-15',title:'Faculty Meeting',type:'meeting',desc:'Regular faculty and staff general assembly.'},
+  {id:'e6',date:'2026-07-27',title:'Brigada Eskwela',type:'event',desc:'Community school maintenance activity.'},
+  {id:'e7',date:'2026-08-19',title:'Intramurals Day 1',type:'event',desc:'Annual sports fest — Day 1.'},
+  {id:'e8',date:'2026-08-20',title:'Intramurals Day 2',type:'event',desc:'Annual sports fest — Day 2 (Finals).'},
+  {id:'e9',date:'2026-08-21',title:'Ninoy Aquino Day',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e10',date:'2026-08-26',title:'National Heroes Day',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e11',date:'2026-09-09',title:'1st Quarterly Exams',type:'exam',desc:'First Quarter Examinations commence.'},
+  {id:'e12',date:'2026-09-10',title:'1st QE Day 2',type:'exam',desc:'First Quarter Examinations — Day 2.'},
+  {id:'e13',date:'2026-09-11',title:'1st QE Day 3',type:'exam',desc:'First Quarter Examinations conclude.'},
+  {id:'e14',date:'2026-09-30',title:'Card Giving Day (Q1)',type:'meeting',desc:'Distribution of 1st Quarterly Report Cards.'},
+  {id:'e15',date:'2026-10-14',title:'2nd Quarter Begins',type:'event',desc:'Start of the Second Grading Period.'},
+  {id:'e16',date:'2026-10-17',title:'Parent–Teacher Conference',type:'meeting',desc:'Scheduled PTC for all grade levels.'},
+  {id:'e17',date:'2026-10-31',title:'Halloween Celebration',type:'event',desc:'School-wide Halloween costume parade.'},
+  {id:'e18',date:'2026-11-01',title:'All Saints Day',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e19',date:'2026-11-02',title:'All Souls Day',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e20',date:'2026-11-18',title:'2nd Quarterly Exams',type:'exam',desc:'Second Quarter Examinations commence.'},
+  {id:'e21',date:'2026-11-19',title:'2nd QE Day 2',type:'exam',desc:'Second Quarter Examinations — Day 2.'},
+  {id:'e22',date:'2026-11-20',title:'2nd QE Day 3',type:'exam',desc:'Second Quarter Examinations conclude.'},
+  {id:'e23',date:'2026-12-08',title:'Immaculate Conception',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e24',date:'2026-12-13',title:'Christmas Program',type:'event',desc:'Annual Christmas Celebration & Recognition.'},
+  {id:'e25',date:'2026-12-20',title:'Christmas Break Starts',type:'break',desc:'Christmas and New Year vacation begins.'},
+  {id:'e26',date:'2026-12-25',title:'Christmas Day',type:'holiday',desc:'National holiday.'},
+  {id:'e27',date:'2027-01-01',title:"New Year's Day",type:'holiday',desc:'National holiday.'},
+  {id:'e28',date:'2027-01-06',title:'Classes Resume',type:'event',desc:'End of Christmas Break — classes resume.'},
+  {id:'e29',date:'2027-01-16',title:'Card Giving Day (Q2)',type:'meeting',desc:'Distribution of 2nd Quarterly Report Cards.'},
+  {id:'e30',date:'2027-01-20',title:'3rd Quarter Begins',type:'event',desc:'Start of the Third Grading Period.'},
+  {id:'e31',date:'2027-02-14',title:"Valentine's Day Activity",type:'event',desc:'School Valentine celebration and program.'},
+  {id:'e32',date:'2027-02-25',title:'EDSA Anniversary',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e33',date:'2027-03-03',title:'3rd Quarterly Exams',type:'exam',desc:'Third Quarter Examinations commence.'},
+  {id:'e34',date:'2027-03-04',title:'3rd QE Day 2',type:'exam',desc:'Third Quarter Examinations — Day 2.'},
+  {id:'e35',date:'2027-03-05',title:'3rd QE Day 3',type:'exam',desc:'Third Quarter Examinations conclude.'},
+  {id:'e36',date:'2027-03-14',title:'Card Giving Day (Q3)',type:'meeting',desc:'Distribution of 3rd Quarterly Report Cards.'},
+  {id:'e37',date:'2027-03-17',title:'4th Quarter Begins',type:'event',desc:'Start of the Fourth and Final Grading Period.'},
+  {id:'e38',date:'2027-04-08',title:'Science Fair',type:'event',desc:'Annual School Science Exhibition — all grade levels.'},
+  {id:'e39',date:'2027-04-09',title:'Maundy Thursday',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e40',date:'2027-04-10',title:'Good Friday',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e41',date:'2027-04-21',title:'4th Quarterly Exams',type:'exam',desc:'Final Quarterly Examinations commence.'},
+  {id:'e42',date:'2027-04-22',title:'4th QE Day 2',type:'exam',desc:'Final Quarterly Examinations — Day 2.'},
+  {id:'e43',date:'2027-04-23',title:'4th QE Day 3',type:'exam',desc:'Final Quarterly Examinations conclude.'},
+  {id:'e44',date:'2027-05-01',title:'Labor Day',type:'holiday',desc:'National holiday — no classes.'},
+  {id:'e45',date:'2027-05-12',title:'Graduation Ceremony',type:'event',desc:'Commencement Exercises for graduating classes.'},
+  {id:'e46',date:'2027-05-16',title:'Card Giving Day (Final)',type:'meeting',desc:'Distribution of Final Report Cards.'},
+  {id:'e47',date:'2027-05-20',title:'Last Day of Classes',type:'event',desc:'End of School Year 2026–2027.'},
+];
+
+const DEFAULT_ANNS = [
+  {id:'a1',icon:'📣',color:'#fee2e2',title:'Enrollment for SY 2027–2028 Now Open',body:'Online enrollment is now open for all grade levels. Deadline is April 30, 2027.',date:'April 10, 2025',isNew:true},
+  {id:'a2',icon:'📋',color:'#dbeafe',title:'Updated School Dress Code Policy',body:'Effective 3rd Quarter, students must adhere to the revised uniform guidelines. See the attached memo on the bulletin board.',date:'January 6, 2027',isNew:false},
+  {id:'a3',icon:'🏆',color:'#dcfce7',title:'Intramurals Results & Awardees',body:'Congratulations to all winners! Full results posted on the bulletin board and school website.',date:'August 21, 2026',isNew:false},
+  {id:'a4',icon:'⚠️',color:'#fef3c7',title:'Dengue Prevention Advisory',body:'The school reminds everyone to take precautions against dengue. Report any symptoms to the clinic immediately.',date:'August 1, 2026',isNew:false},
+];
+
+// ─── DATA LAYER ──────────────────────────────────────────────────────────────
+function loadData(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : JSON.parse(JSON.stringify(def)); }
+  catch(e) { return JSON.parse(JSON.stringify(def)); }
+}
+function saveData(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+}
+function getEvents() { return loadData('coe_events_2026', DEFAULT_EVENTS); }
+function getAnns() { return loadData('coe_anns_2026', DEFAULT_ANNS); }
+function setEvents(v) { saveData('coe_events_2026', v); }
+function setAnns(v) { saveData('coe_anns_2026', v); }
+function uid() { return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+const CREDS = {user:'admin', pass:'admin123'};
+let isAdmin = false;
+
+function handleAdminBtn() {
+  if (isAdmin) { doLogout(); } else { openModal('login-modal'); }
+}
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if (u === CREDS.user && p === CREDS.pass) {
+    isAdmin = true;
+    closeModal('login-modal');
+    document.getElementById('admin-btn').classList.add('logged-in');
+    document.getElementById('admin-btn-icon').textContent = '✅';
+    document.getElementById('admin-btn-label').textContent = 'Logout Admin';
+    document.getElementById('add-event-btn').disabled = false;
+    document.getElementById('add-ann-btn').disabled = false;
+    renderAll();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+function doLogout() {
+  isAdmin = false;
+  document.getElementById('admin-btn').classList.remove('logged-in');
+  document.getElementById('admin-btn-icon').textContent = '🔐';
+  document.getElementById('admin-btn-label').textContent = 'Admin Login';
+  document.getElementById('add-event-btn').disabled = true;
+  document.getElementById('add-ann-btn').disabled = true;
+  renderAll();
+}
+
+// ─── MODAL HELPERS ───────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id==='login-modal') { document.getElementById('login-err').style.display='none'; }
+}
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+// ─── CALENDAR STATE ──────────────────────────────────────────────────────────
+const today = new Date();
+let curY = 2026, curM = 7; // Start at August 2026 (school year start)
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MSHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function fmtDate(y,m,d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function typeClass(t) { return {holiday:'ep-holiday',exam:'ep-exam',event:'ep-event',break:'ep-break',meeting:'ep-meeting'}[t]||'ep-event'; }
+function badgeClass(t) { return {holiday:'b-holiday',exam:'b-exam',event:'b-event',break:'b-break',meeting:'b-meeting'}[t]||'b-event'; }
+function dotColor(t) { return {holiday:'#fca5a5',exam:'#93c5fd',event:'#86efac',break:'#fde68a',meeting:'#c4b5fd'}[t]||'#86efac'; }
+function eventsForDate(ds) { return getEvents().filter(e=>e.date===ds); }
+
+// ─── RENDER CALENDAR ─────────────────────────────────────────────────────────
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = `${MONTHS[curM]} ${curY}`;
+  const firstDay = new Date(curY, curM, 1).getDay();
+  const daysInMonth = new Date(curY, curM+1, 0).getDate();
+  const daysInPrev = new Date(curY, curM, 0).getDate();
+  let weeks=[], week=[], dc=1, nc=1;
+  for(let i=0;i<6;i++){
+    week=[];
+    for(let j=0;j<7;j++){
+      const ci=i*7+j;
+      if(ci<firstDay){const d=daysInPrev-firstDay+ci+1;week.push({d,m:curM-1<0?11:curM-1,y:curM-1<0?curY-1:curY,other:true});}
+      else if(dc<=daysInMonth){week.push({d:dc,m:curM,y:curY,other:false});dc++;}
+      else{week.push({d:nc,m:curM+1>11?0:curM+1,y:curM+1>11?curY+1:curY,other:true});nc++;}
+    }
+    if(!(i>0&&week.every(x=>x.other))) weeks.push(week);
+  }
+  const container = document.getElementById('cal-weeks');
+  container.innerHTML='';
+  weeks.forEach(wk=>{
+    const row=document.createElement('div'); row.className='cal-week';
+    wk.forEach(({d,m,y,other})=>{
+      const ds=fmtDate(y,m,d);
+      const evs=eventsForDate(ds);
+      const isToday=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();
+      const cell=document.createElement('div');
+      cell.className='cal-day'+(other?' other':'')+(isToday?' today':'');
+      cell.innerHTML=`<div class="day-n">${d}</div>`+
+        evs.slice(0,2).map(e=>`<span class="epill ${typeClass(e.type)}">${e.title}</span>`).join('')+
+        (evs.length>2?`<span class="more-tag">+${evs.length-2} more</span>`:'');
+      cell.onclick=()=>openDayModal(ds,d,m,y);
+      row.appendChild(cell);
+    });
+    container.appendChild(row);
+  });
+}
+
+function prevMonth(){if(curM===0){curM=11;curY--;}else curM--;renderCalendar();}
+function nextMonth(){if(curM===11){curM=0;curY++;}else curM++;renderCalendar();}
+function goToday(){curY=today.getFullYear();curM=today.getMonth();renderCalendar();}
+
+// ─── DAY MODAL ───────────────────────────────────────────────────────────────
+function openDayModal(ds, d, m, y) {
+  document.getElementById('day-modal-title').textContent = `${MONTHS[m]} ${d}, ${y}`;
+  const evs = eventsForDate(ds);
+  const body = document.getElementById('day-modal-body');
+  if (!evs.length) {
+    body.innerHTML = `<div class="no-ev">📭 No events on this day.</div>`;
+    if (isAdmin) body.innerHTML += `<div style="text-align:center;margin-top:.5rem"><button class="btn btn-primary" onclick="openAddEvent('${ds}');closeModal('day-modal')">+ Add Event</button></div>`;
+  } else {
+    body.innerHTML = evs.map(e=>`
+      <div class="det-event">
+        <div class="det-dot" style="background:${dotColor(e.type)}"></div>
+        <div style="flex:1">
+          <h4>${e.title}</h4>
+          <p>${e.desc}</p>
+          <span class="badge ${badgeClass(e.type)}">${e.type}</span>
+        </div>
+        ${isAdmin?`<div style="display:flex;gap:4px;margin-left:8px;flex-shrink:0">
+          <button class="icon-btn" onclick="openEditEvent('${e.id}');closeModal('day-modal')" title="Edit">✏️</button>
+          <button class="icon-btn danger" onclick="confirmDel('event','${e.id}','${e.title.replace(/'/g,"\\'")}');closeModal('day-modal')" title="Delete">🗑</button>
+        </div>`:''}
+      </div>
+    `).join('')+
+    (isAdmin?`<div style="text-align:right;margin-top:.75rem"><button class="btn btn-primary" onclick="openAddEvent('${ds}');closeModal('day-modal')">+ Add Event</button></div>`:'');
+  }
+  openModal('day-modal');
+}
+
+// ─── EVENT CRUD ───────────────────────────────────────────────────────────────
+function openAddEvent(dateStr='') {
+  document.getElementById('event-modal-title').textContent = 'Add Event';
+  document.getElementById('ev-edit-id').value = '';
+  document.getElementById('ev-date').value = dateStr;
+  document.getElementById('ev-type').value = 'event';
+  document.getElementById('ev-title').value = '';
+  document.getElementById('ev-desc').value = '';
+  openModal('event-modal');
+}
+function openEditEvent(id) {
+  const ev = getEvents().find(e=>e.id===id); if(!ev) return;
+  document.getElementById('event-modal-title').textContent = 'Edit Event';
+  document.getElementById('ev-edit-id').value = id;
+  document.getElementById('ev-date').value = ev.date;
+  document.getElementById('ev-type').value = ev.type;
+  document.getElementById('ev-title').value = ev.title;
+  document.getElementById('ev-desc').value = ev.desc;
+  openModal('event-modal');
+}
+function saveEvent() {
+  const id = document.getElementById('ev-edit-id').value;
+  const date = document.getElementById('ev-date').value;
+  const type = document.getElementById('ev-type').value;
+  const title = document.getElementById('ev-title').value.trim();
+  const desc = document.getElementById('ev-desc').value.trim();
+  if (!date||!title) { alert('Date and Title are required.'); return; }
+  let evs = getEvents();
+  if (id) { const i=evs.findIndex(e=>e.id===id); if(i>-1) evs[i]={id,date,type,title,desc}; }
+  else { evs.push({id:uid(),date,type,title,desc}); }
+  setEvents(evs);
+  closeModal('event-modal');
+  renderAll();
+}
+function deleteEvent(id) { setEvents(getEvents().filter(e=>e.id!==id)); renderAll(); }
+
+// ─── ANN CRUD ─────────────────────────────────────────────────────────────────
+function openAddAnn() {
+  document.getElementById('ann-modal-title').textContent = 'Post Announcement';
+  document.getElementById('ann-edit-id').value = '';
+  document.getElementById('ann-icon').value = '📣';
+  document.getElementById('ann-color').value = '#fee2e2';
+  document.getElementById('ann-title').value = '';
+  document.getElementById('ann-body').value = '';
+  document.getElementById('ann-new').checked = true;
+  openModal('ann-modal');
+}
+function openEditAnn(id) {
+  const an = getAnns().find(a=>a.id===id); if(!an) return;
+  document.getElementById('ann-modal-title').textContent = 'Edit Announcement';
+  document.getElementById('ann-edit-id').value = id;
+  document.getElementById('ann-icon').value = an.icon;
+  document.getElementById('ann-color').value = an.color;
+  document.getElementById('ann-title').value = an.title;
+  document.getElementById('ann-body').value = an.body;
+  document.getElementById('ann-new').checked = an.isNew;
+  openModal('ann-modal');
+}
+function saveAnn() {
+  const id = document.getElementById('ann-edit-id').value;
+  const icon = document.getElementById('ann-icon').value.trim()||'📣';
+  const color = document.getElementById('ann-color').value;
+  const title = document.getElementById('ann-title').value.trim();
+  const body = document.getElementById('ann-body').value.trim();
+  const isNew = document.getElementById('ann-new').checked;
+  if (!title||!body) { alert('Title and body are required.'); return; }
+  const now = new Date(); const ds = `${MONTHS[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  let anns = getAnns();
+  if (id) { const i=anns.findIndex(a=>a.id===id); if(i>-1) anns[i]={id,icon,color,title,body,isNew,date:anns[i].date}; }
+  else { anns.unshift({id:uid(),icon,color,title,body,isNew,date:ds}); }
+  setAnns(anns);
+  closeModal('ann-modal');
+  renderAnns();
+}
+function deleteAnn(id) { setAnns(getAnns().filter(a=>a.id!==id)); renderAnns(); }
+
+// ─── DELETE CONFIRM ───────────────────────────────────────────────────────────
+function confirmDel(type, id, name) {
+  document.getElementById('del-msg').innerHTML = `Are you sure you want to delete <b>"${name}"</b>?<br>This action cannot be undone.`;
+  document.getElementById('del-confirm-btn').onclick = ()=>{ closeModal('del-modal'); if(type==='event') deleteEvent(id); else deleteAnn(id); };
+  openModal('del-modal');
+}
+
+// ─── RENDER ANNOUNCEMENTS ─────────────────────────────────────────────────────
+function renderAnns() {
+  const list = document.getElementById('ann-list');
+  const anns = getAnns();
+  if (!anns.length) { list.innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--ink4);font-size:13px">No announcements yet.</div>'; return; }
+  list.innerHTML = anns.map(a=>`
+    <div class="ann-card">
+      <div class="ann-header">
+        <div class="ann-icon" style="background:${a.color}">${a.icon}</div>
+        <div class="ann-header-text" style="flex:1">
+          <h4><span class="admin-tag">Admin</span>${a.title}${a.isNew?'<span class="new-tag">New</span>':''}</h4>
+          <div class="ann-meta">Posted: ${a.date}</div>
+        </div>
+        ${isAdmin?`<div class="ann-actions">
+          <button class="icon-btn" onclick="openEditAnn('${a.id}')" title="Edit">✏️</button>
+          <button class="icon-btn danger" onclick="confirmDel('ann','${a.id}','${a.title.replace(/'/g,"\\'")}')">🗑</button>
+        </div>`:''}
+      </div>
+      <div class="ann-body-text">${a.body}</div>
+    </div>
+  `).join('');
+}
+
+// ─── RENDER UPCOMING ──────────────────────────────────────────────────────────
+function renderUpcoming() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const upcoming = getEvents()
+    .filter(e=>new Date(e.date)>=now)
+    .sort((a,b)=>new Date(a.date)-new Date(b.date))
+    .slice(0,6);
+  document.getElementById('upcoming-count').textContent = upcoming.length ? `${upcoming.length} events` : '';
+  const el = document.getElementById('upcoming-list');
+  if (!upcoming.length) { el.innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--ink4);font-size:12px">No upcoming events.</div>'; return; }
+  el.innerHTML = upcoming.map(e=>{
+    const d=new Date(e.date);
+    return `<div class="up-item">
+      <div class="up-date"><div class="ud">${d.getDate()}</div><div class="um">${MSHORT[d.getMonth()]}</div></div>
+      <div class="up-info"><h4>${e.title}</h4><p>${e.desc.length>65?e.desc.slice(0,62)+'…':e.desc}</p>
+      <span class="badge ${badgeClass(e.type)}">${e.type}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER LIST VIEW ─────────────────────────────────────────────────────────
+function renderListView() {
+  const sorted=[...getEvents()].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  let html='', lastM='';
+  sorted.forEach(e=>{
+    const d=new Date(e.date);
+    const mLabel=`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    if(mLabel!==lastM){html+=`<div class="list-month-hdr">${mLabel}</div>`;lastM=mLabel;}
+    html+=`<div class="list-event">
+      <div class="list-day-box"><div class="ld">${d.getDate()}</div><div class="lm">${MSHORT[d.getMonth()]}</div></div>
+      <div class="list-info" style="flex:1">
+        <h4>${e.title}</h4><p>${e.desc}</p>
+        <span class="badge ${badgeClass(e.type)}">${e.type}</span>
+      </div>
+      ${isAdmin?`<div class="edit-del-btns">
+        <button class="icon-btn" onclick="openEditEvent('${e.id}')" title="Edit">✏️</button>
+        <button class="icon-btn danger" onclick="confirmDel('event','${e.id}','${e.title.replace(/'/g,"\\'")}')">🗑</button>
+      </div>`:''}
+    </div>`;
+  });
+  document.getElementById('list-view').innerHTML = html || '<div style="padding:2rem;text-align:center;color:var(--ink4)">No events found.</div>';
+}
+
+// ─── VIEW TOGGLE ──────────────────────────────────────────────────────────────
+let currentView = 'calendar';
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.view-tab').forEach((b,i)=>b.classList.toggle('active',(v==='calendar'&&i===0)||(v==='list'&&i===1)));
+  document.getElementById('calendar-view').style.display = v==='calendar'?'':'none';
+  document.getElementById('list-view').style.display = v==='list'?'':'none';
+  if(v==='list') renderListView();
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────────────────────────
+function renderAll() {
+  renderCalendar();
+  renderAnns();
+  renderUpcoming();
+  if(currentView==='list') renderListView();
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
